@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Version>1.0.0</Version>
+    <!-- Usados apenas no "dotnet publish": gera um único .exe -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <VoskModelName>vosk-model-small-pt-0.3</VoskModelName>
+    <VoskModelDir>$(MSBuildThisFileDirectory)..\..\models\</VoskModelDir>
+    <VoskModelZip>$(VoskModelDir)$(VoskModelName).zip</VoskModelZip>
+    <VoskModelSha256>6e1ce909032e1afa7a88e68a3d628ecafff302bdf195befab308826c395e93b7</VoskModelSha256>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio.WinMM" Version="2.2.1" />
+    <PackageReference Include="Vosk" Version="0.3.38" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="$(VoskModelZip)" LogicalName="model.zip" />
+    <InternalsVisibleTo Include="PauseAndPlay.Tests" />
+  </ItemGroup>
+
+  <!-- O modelo de voz (31 MB) não é versionado: é baixado no primeiro build e conferido por hash. -->
+  <Target Name="DownloadVoskModel" BeforeTargets="PrepareForBuild">
+    <DownloadFile Condition="!Exists('$(VoskModelZip)')"
+                  SourceUrl="https://alphacephei.com/vosk/models/$(VoskModelName).zip"
+                  DestinationFolder="$(VoskModelDir)" Retries="3" />
+    <VerifyFileHash File="$(VoskModelZip)" Hash="$(VoskModelSha256)" />
+  </Target>
+
+</Project>
