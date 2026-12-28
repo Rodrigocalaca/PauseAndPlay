@@ -1,3 +1,4 @@
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace PauseAndPlay.Tests;
@@ -15,6 +16,20 @@ public class MainFormTests
         Assert.Contains("Tom & Jerry", texts);
         Assert.Contains("Tocando · Chrome", texts);
         Assert.Contains("21:05:09 · por voz · feito", texts);
+    });
+
+    [Fact]
+    public void Janela_e_executavel_usam_o_icone_do_cachorro() => OnUiThread(() =>
+    {
+        using var form = new MainForm(autoStart: false);
+        using var windowIcon = new Icon(form.Icon!, 32, 32).ToBitmap();
+        using var exeIcon = Icon.ExtractAssociatedIcon(Path.Combine(AppContext.BaseDirectory, "PauseAndPlay.exe"))!.ToBitmap();
+
+        foreach (var bitmap in new[] { windowIcon, exeIcon })
+        {
+            Assert.True(HasColor(bitmap, c => c.R > 190 && c.G is > 110 and < 180 && c.B < 110), "sem o pelo caramelo");
+            Assert.True(HasColor(bitmap, c => c.R > 200 && c.G < 150 && c.B is > 120 and < 180), "sem a língua");
+        }
     });
 
     [Fact]
@@ -50,6 +65,11 @@ public class MainFormTests
 
         Assert.Equal([VoiceCommand.Pause, VoiceCommand.Resume], clicked);
     });
+
+    private static bool HasColor(Bitmap bitmap, Func<Color, bool> matches) =>
+        Enumerable.Range(0, bitmap.Width * bitmap.Height)
+            .Select(i => bitmap.GetPixel(i % bitmap.Width, i / bitmap.Width))
+            .Any(c => c.A > 200 && matches(c));
 
     private static IEnumerable<Control> All(Control parent) =>
         parent.Controls.Cast<Control>().SelectMany(c => All(c).Prepend(c));

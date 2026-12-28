@@ -41,7 +41,7 @@ public sealed class MainForm : Form
         AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
         Text = "PauseAndPlay";
-        Icon = SystemIcons.Application;
+        Icon = LoadIcon();
         Font = new Font("Segoe UI", 10);
         BackColor = Background;
         ForeColor = Foreground;
@@ -111,6 +111,12 @@ public sealed class MainForm : Form
         _microphone.Items.Add(DefaultMicrophone);
         _microphone.Items.AddRange(names.ToArray<object>());
         _microphone.SelectedIndex = selected is null ? 0 : Math.Max(0, _microphone.Items.IndexOf(selected));
+    }
+
+    private static Icon LoadIcon()
+    {
+        using var stream = typeof(MainForm).Assembly.GetManifestResourceStream("app.ico")!;
+        return new Icon(stream);
     }
 
     private static void AddRow(TableLayoutPanel layout, int height, params Control[] controls)
