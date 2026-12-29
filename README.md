@@ -1,11 +1,22 @@
 # PauseAndPlay
 
-Pausa e continua o vídeo do notebook por voz. Funciona offline: o áudio não sai do computador.
+Pausa e continua o vídeo do notebook e controla o volume por voz. Funciona offline: o áudio não sai do computador.
 
 ## Como usar
 
 1. Abra o `PauseAndPlay.exe`. A janela mostra o conteúdo que está tocando e o último comando.
-2. Diga **"Zed, pausar"** ou **"Zed, continuar"**.
+2. Diga um dos comandos:
+
+| Comando | O que faz |
+| --- | --- |
+| **"Zed, pausar"** / **"Zed, continuar"** | Pausa ou continua o vídeo |
+| **"Zed, aumentar volume"** / **"Zed, diminuir volume"** | Muda o volume em 10 pontos |
+| **"Zed, aumentar volume mais vinte"** | Muda o volume no valor dito, de 1 a 100 |
+| **"Zed, volume máximo"** / **"Zed, volume médio"** | Volume em 100% ou 50% |
+| **"Zed, mutar"** / **"Zed, desmutar"** | Liga ou desliga o mudo. Também vale "silenciar" e "ativar som" |
+
+O volume é o geral do Windows. Diga o número logo depois de "volume", sem pausa. Valores de 10 em 10 são os mais fáceis
+de reconhecer; se o app não entender o número, não faz nada.
 
 "Zed" pode ser dito como "zédi"; só "Zé" não vale. Se não funcionar de primeira, repita.
 

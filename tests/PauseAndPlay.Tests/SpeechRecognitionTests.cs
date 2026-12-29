@@ -32,6 +32,25 @@ public class SpeechRecognitionTests(ModelFixture fixture) : IClassFixture<ModelF
     public void Reconhece_comando_uma_unica_vez(string file, VoiceCommand expected) =>
         Assert.Equal([expected], WavFile.Recognize(fixture.Model, Fixture(file)));
 
+    [Theory]
+    [InlineData("aumentar-volume", VoiceCommand.VolumeUp, 10)]
+    [InlineData("aumentar-volume-mais-vinte", VoiceCommand.VolumeUp, 20)]
+    [InlineData("aumentar-volume-mais-vinte-e-cinco", VoiceCommand.VolumeUp, 25)]
+    [InlineData("diminuir-volume", VoiceCommand.VolumeDown, 10)]
+    [InlineData("diminuir-volume-menos-vinte", VoiceCommand.VolumeDown, 20)]
+    [InlineData("volume-maximo", VoiceCommand.VolumeMax, 0)]
+    [InlineData("volume-medio", VoiceCommand.VolumeMedium, 0)]
+    [InlineData("mutar", VoiceCommand.Mute, 0)]
+    [InlineData("desmutar", VoiceCommand.Unmute, 0)]
+    public void Reconhece_comando_de_volume_uma_unica_vez(string file, VoiceCommand command, int amount) =>
+        Assert.All(["maria", "daniel"], voice => Assert.Equal(
+            [new VoiceRequest(command, amount)], WavFile.Recognize(fixture.Model, Fixture($"{voice}-zed-{file}"))));
+
+    [Fact]
+    public void Com_dialogo_ao_fundo_espera_o_numero_antes_de_aumentar() =>
+        Assert.Equal([new VoiceRequest(VoiceCommand.VolumeUp, 20)], WavFile.Recognize(
+            fixture.Model, Mix("daniel-conversa", "maria-zed-aumentar-volume-mais-vinte", backgroundGain: 0.1)));
+
     [Fact]
     public void Modelo_conhece_todas_as_palavras_da_gramatica()
     {
@@ -42,6 +61,10 @@ public class SpeechRecognitionTests(ModelFixture fixture) : IClassFixture<ModelF
     [Theory]
     [InlineData("maria-conversa")]
     [InlineData("daniel-conversa")]
+    [InlineData("maria-conversa-volume")]
+    [InlineData("daniel-conversa-volume")]
+    [InlineData("maria-conversa-mudar")]
+    [InlineData("daniel-conversa-mudar")]
     public void Dialogo_comum_nao_dispara_comando(string file) =>
         Assert.Empty(WavFile.Recognize(fixture.Model, Fixture(file)));
 

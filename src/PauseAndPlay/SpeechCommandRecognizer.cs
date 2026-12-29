@@ -10,10 +10,13 @@ public sealed class SpeechCommandRecognizer : IDisposable
     // Com a série tocando raramente há silêncio, então não dá para esperar o fim da frase:
     // o comando vale quando aparece neste número de resultados parciais seguidos.
     private const int StablePartials = 3;
+
+    // "Aumentar volume" espera mais, senão dispararia antes de a pessoa dizer "mais vinte".
+    private const int StablePartialsIfMayContinue = 15;
     private const double CooldownSeconds = 1.5;
 
     private nint _recognizer;
-    private VoiceCommand? _candidate;
+    private CommandMatch? _candidate;
     private int _candidateCount;
     private double _elapsed;
     private double _ignoreUntil;
@@ -29,7 +32,7 @@ public sealed class SpeechCommandRecognizer : IDisposable
         VoskNative.SetWords(_recognizer, 1);
     }
 
-    public VoiceCommand? Accept(byte[] pcm, int count)
+    public VoiceRequest? Accept(byte[] pcm, int count)
     {
         _elapsed += count / 2.0 / SampleRate;
 
@@ -38,11 +41,12 @@ public sealed class SpeechCommandRecognizer : IDisposable
             return Confirm(Text(VoskNative.Result(_recognizer)));
         }
 
-        var partial = CommandInterpreter.FindInText(CommandInterpreter.ParsePartial(Text(VoskNative.PartialResult(_recognizer))));
+        var partial = CommandInterpreter.MatchText(CommandInterpreter.ParsePartial(Text(VoskNative.PartialResult(_recognizer))));
         _candidateCount = partial is not null && partial == _candidate ? _candidateCount + 1 : 1;
         _candidate = partial;
 
-        return partial is not null && _candidateCount >= StablePartials
+        var needed = partial is { MayContinue: true } ? StablePartialsIfMayContinue : StablePartials;
+        return partial is not null && _candidateCount >= needed
             ? Confirm(Text(VoskNative.FinalResult(_recognizer)))
             : null;
     }
@@ -58,7 +62,7 @@ public sealed class SpeechCommandRecognizer : IDisposable
 
     private static string Text(nint utf8) => Marshal.PtrToStringUTF8(utf8) ?? "{}";
 
-    private VoiceCommand? Confirm(string resultJson)
+    private VoiceRequest? Confirm(string resultJson)
     {
         _candidate = null;
         _candidateCount = 0;

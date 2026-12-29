@@ -12,6 +12,7 @@ public sealed class AppHost : IDisposable
     private readonly System.Windows.Forms.Timer _refresh = new() { Interval = 2000 };
     private readonly WindowsMediaPlatform _platform = new();
     private readonly PlaybackController _playback;
+    private readonly VolumeController _volume = new(new WindowsVolumeDevice());
     private readonly string _dataDir;
     private readonly string _settingsPath;
     private readonly AppSettings _settings;
@@ -158,7 +159,37 @@ public sealed class AppHost : IDisposable
     private void ShowMicrophones() =>
         Window.ShowMicrophones(VoiceListener.GetMicrophones().Select(m => m.Name), _settings.Microphone);
 
-    private async void Execute(VoiceCommand command, bool byVoice)
+    private void Execute(VoiceRequest request, bool byVoice)
+    {
+        if (VolumeController.Handles(request.Command))
+        {
+            ChangeVolume(request, byVoice);
+        }
+        else
+        {
+            ControlPlayback(request.Command, byVoice);
+        }
+    }
+
+    private void ChangeVolume(VoiceRequest request, bool byVoice)
+    {
+        VolumeState? state;
+        try
+        {
+            state = _volume.Execute(request);
+        }
+        catch (Exception)
+        {
+            state = null; // sem saída de áudio, ou ela foi desconectada agora
+        }
+
+        if (!_closed)
+        {
+            Window.ShowLastCommand(LastCommand.FromVolume(request, byVoice, state, DateTime.Now));
+        }
+    }
+
+    private async void ControlPlayback(VoiceCommand command, bool byVoice)
     {
         PlaybackOutcome outcome;
         try

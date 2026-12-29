@@ -12,7 +12,7 @@ public sealed class VoiceListener : IDisposable
     private readonly Thread _worker;
     private volatile bool _disposed;
 
-    public event Action<VoiceCommand>? CommandRecognized;
+    public event Action<VoiceRequest>? CommandRecognized;
     public event Action<Exception?>? Stopped;
 
     public VoiceListener(VoiceModel model, int deviceNumber)
